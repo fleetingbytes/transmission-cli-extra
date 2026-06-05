@@ -1,6 +1,6 @@
 use crate::{
     cli::{Cli, Command, GenerateCommand},
-    do_stuff, Result,
+    print_last_active_torrent_details, Result,
 };
 use clap::{Command as ClapCommand, CommandFactory, Parser};
 use clap_complete::{generate as generate_completions, shells, Generator};
@@ -15,7 +15,7 @@ pub async fn run() -> Result<()> {
     match &cli.command {
         Command::LastActivity(_) => {
             println!("last activity");
-            do_stuff().await?;
+            print_last_active_torrent_details().await?;
         }
 
         Command::Generate(generate) => {

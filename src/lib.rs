@@ -13,7 +13,7 @@ use transmission_rpc::{TransClient, types::{RpcResponse, Torrent, Torrents, Torr
 pub type Result<T> = std::result::Result<T, Error>;
 
 /// Some public function
-pub async fn do_stuff() -> Result<()> {
+pub async fn print_last_active_torrent_details() -> Result<()> {
     let url = std::env::var("TURL")?;
     let mut client = TransClient::new(url.parse()?);
 
@@ -24,12 +24,28 @@ pub async fn do_stuff() -> Result<()> {
     ]);
 
     let res: RpcResponse<Torrents<Torrent>> = client.torrent_get(fields, None).await?;
-    let names: Vec<&String> = res
+    let last_active = res
         .arguments
         .torrents
         .iter()
-        .map(|it| it.name.as_ref().unwrap())
-        .collect();
-    println!("{:?}", names);
+        .filter_map(|t| {
+            let date = t.activity_date?;
+            let id = t.id?;
+            let name = t.name.as_ref()?;
+            Some((date, id, name.clone()))
+        })
+        .max_by_key(|(date, _, _)| *date);
+
+    match last_active {
+        Some((date, id, name)) => {
+            println!("Last active torrent:");
+            println!("ID: {:?}", id);
+            println!("Name: {}", name);
+            println!("Activity date: {}", date);
+        }
+        None => {
+            println!("No torrents with activity information found.");
+        }
+    }
     Ok(())
 }
