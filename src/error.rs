@@ -32,6 +32,34 @@ pub enum Error {
     TransmissionRpc(Box<dyn std::error::Error + Send + Sync>),
 }
 
+/// Hint printed after a decoding error, which Transmission typically causes by
+/// answering HTTP 401 Unauthorized with a body that is not JSON.
+pub const CREDENTIALS_HINT: &str = "hint: this may be caused by a wrong RPC user or password \n       (TRANSMISSION_RPC_USER / TRANSMISSION_RPC_PASSWORD or the config file)";
+
+impl Error {
+    /// Returns a hint to print in addition to the error message, if there is one.
+    ///
+    /// A decoding error from the HTTP client (`reqwest`) means the RPC server
+    /// answered with a body that is not the expected JSON. With Transmission this
+    /// typically happens when authentication fails (HTTP 401).
+    pub fn hint(&self) -> Option<&'static str> {
+        let Error::TransmissionRpc(error) = self else {
+            return None;
+        };
+        let mut current: Option<&(dyn std::error::Error + 'static)> = Some(error.as_ref());
+        while let Some(cause) = current {
+            if cause
+                .downcast_ref::<reqwest::Error>()
+                .is_some_and(reqwest::Error::is_decode)
+            {
+                return Some(CREDENTIALS_HINT);
+            }
+            current = cause.source();
+        }
+        None
+    }
+}
+
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match &self {

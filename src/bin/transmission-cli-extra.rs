@@ -67,6 +67,9 @@ async fn main() -> Result<()> {
     if let Err(e) = run().await {
         error!("{e}");
         eprintln!("Error: {e}");
+        if let Some(hint) = e.hint() {
+            eprintln!("{hint}");
+        }
         std::process::exit(1);
     }
     Ok(())

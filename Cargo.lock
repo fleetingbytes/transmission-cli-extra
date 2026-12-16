@@ -1531,6 +1531,7 @@ dependencies = [
  "clap_complete_nushell",
  "confy",
  "directories",
+ "reqwest",
  "serde",
  "tokio",
  "tracing",
