@@ -2,11 +2,22 @@
 
 #[cfg(test)]
 use clap::CommandFactory;
-use clap::{Args, Parser, Subcommand};
+use clap::{Parser, Subcommand};
 
 #[derive(Parser)]
 #[command(version, about, long_about = None)]
 pub(crate) struct Cli {
+    /// Transmission RPC URL (overrides the `url` key of the configuration
+    /// file; default: http://127.0.0.1:9091/transmission/rpc)
+    #[arg(
+        short = 'U',
+        long,
+        global = true,
+        value_name = "URL",
+        env = "TRANSMISSION_RPC_URL"
+    )]
+    pub(crate) url: Option<String>,
+
     #[command(subcommand)]
     pub(crate) command: Command,
 }
@@ -14,48 +25,27 @@ pub(crate) struct Cli {
 #[derive(Subcommand)]
 pub(crate) enum Command {
     /// Info about last activity
-    LastActivity(LastActivityArgs),
+    LastActivity,
     /// Generate command completions
     #[command(subcommand)]
     Generate(GenerateCommand),
 }
 
-#[derive(Args)]
-pub(crate) struct LastActivityArgs;
-
 #[derive(Subcommand)]
 pub(crate) enum GenerateCommand {
-    /// generate completion file for Bash
-    Bash(GenerateBashArgs),
-    /// generate completion file for Elvish
-    Elvish(GenerateElvishArgs),
-    /// generate completion file for Fish
-    Fish(GenerateFishArgs),
-    /// generate completion file for Nushell
-    Nushell(GenerateNushellArgs),
-    /// generate completion file for PowerShell
-    PowerShell(GeneratePowerShellArgs),
-    /// generate completion file for Zsh
-    Zsh(GenerateZshArgs),
+    /// Generate a completion file for Bash
+    Bash,
+    /// Generate a completion file for Elvish
+    Elvish,
+    /// Generate a completion file for Fish
+    Fish,
+    /// Generate a completion file for Nushell
+    Nushell,
+    /// Generate a completion file for PowerShell
+    PowerShell,
+    /// Generate a completion file for Zsh
+    Zsh,
 }
-
-#[derive(Args)]
-pub(crate) struct GenerateBashArgs;
-
-#[derive(Args)]
-pub(crate) struct GenerateElvishArgs;
-
-#[derive(Args)]
-pub(crate) struct GenerateFishArgs;
-
-#[derive(Args)]
-pub(crate) struct GenerateNushellArgs;
-
-#[derive(Args)]
-pub(crate) struct GeneratePowerShellArgs;
-
-#[derive(Args)]
-pub(crate) struct GenerateZshArgs;
 
 #[test]
 fn verify_cli() {
