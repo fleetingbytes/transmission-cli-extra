@@ -1,0 +1,90 @@
+# transmission-cli-extra
+
+`transmission-rpc-cli` is a small command-line client for the
+[Transmission](https://transmissionbt.com/) RPC interface. It implements
+features that `transmission-remote` does not offer.
+
+## Installation
+
+```sh
+cargo install --git https://github.com/fleetingbytes/transmission-cli-extra --branch master
+```
+
+## Usage
+
+```text
+transmission-rpc-cli [OPTIONS] <COMMAND>
+```
+
+| Command | Description |
+| ------- | ----------- |
+| `last-activity` | Prints the ID, name and activity date of the torrent with the most recent activity. |
+| `generate <SHELL>` | Prints a completion file for `bash`, `elvish`, `fish`, `nushell`, `power-shell` or `zsh`. |
+
+| Option | Description |
+| ------ | ----------- |
+| `-U`, `--url <URL>` | Transmission RPC URL. |
+| `-h`, `--help` | Prints help. |
+| `-V`, `--version` | Prints the version. |
+
+```sh
+transmission-rpc-cli last-activity
+transmission-rpc-cli --url http://192.168.50.11:9091/transmission/rpc last-activity
+transmission-rpc-cli generate zsh > _transmission-rpc-cli
+```
+
+## RPC URL
+
+The RPC URL is taken from the first of these sources that sets it:
+
+1. the `-U`/`--url` option,
+2. the `url` key of the configuration file,
+3. the default `http://127.0.0.1:9091/transmission/rpc`.
+
+## RPC credentials
+
+If the Transmission RPC server requires authentication, the user name and
+password are sent with HTTP basic authentication. Each of them is taken from
+the first of these sources that sets it:
+
+1. the environment variables `TRANSMISSION_RPC_USER` and
+   `TRANSMISSION_RPC_PASSWORD`,
+2. the `user` and `password` keys of the configuration file.
+
+If neither source sets a user name or a password, no credentials are sent.
+There is deliberately no command-line option for the password, because
+command-line arguments are visible to other users in the process list.
+
+## Configuration file
+
+The configuration file is optional and uses the TOML format. The program never
+creates it. Its location depends on the platform:
+
+| Platform | Path |
+| -------- | ---- |
+| Linux, FreeBSD | `$XDG_CONFIG_HOME/transmission-cli-extra/config.toml`, or `~/.config/transmission-cli-extra/config.toml` if `XDG_CONFIG_HOME` is unset |
+| macOS | `~/Library/Application Support/transmission-cli-extra/config.toml` |
+| Windows | `%APPDATA%\transmission-cli-extra\config\config.toml` |
+
+All keys are optional:
+
+```toml
+url = "http://192.168.50.11:9091/transmission/rpc"
+user = "transmission"
+password = "<your RPC password>"
+```
+
+If the file contains a password, make it readable only by its owner, for
+example with `chmod 600 ~/.config/transmission-cli-extra/config.toml`.
+
+## Logging
+
+The program writes a trace log to `trace.log` in its data directory (on Linux
+and FreeBSD `~/.local/share/transmission-cli-extra/`). The log level of the
+output on standard error is controlled by the environment variable
+`TRANSMISSION_CLI_EXTRA_LOG_LEVEL` (for example `debug`). RPC credentials are
+never written to the log.
+
+## License
+
+BSD-2-Clause
