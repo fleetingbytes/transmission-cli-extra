@@ -8,7 +8,9 @@ use clap::{Parser, Subcommand};
 #[command(version, about, long_about = None)]
 pub(crate) struct Cli {
     /// Transmission RPC URL (overrides the `url` key of the configuration file;
-    /// default: http://127.0.0.1:9091/transmission/rpc)
+    /// default: http://127.0.0.1:9091/transmission/rpc). RPC credentials are
+    /// read from TRANSMISSION_RPC_USER and TRANSMISSION_RPC_PASSWORD, or else
+    /// from the `user` and `password` keys of the configuration file
     #[arg(short = 'U', long, global = true, value_name = "URL")]
     pub(crate) url: Option<String>,
 

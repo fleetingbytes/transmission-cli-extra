@@ -9,6 +9,7 @@ mod run;
 pub use error::Error;
 pub use run::run;
 use transmission_rpc::{
+    types::BasicAuth,
     types::{RpcResponse, Torrent, TorrentGetField, Torrents},
     TransClient,
 };
@@ -19,7 +20,17 @@ pub type Result<T> = std::result::Result<T, Error>;
 /// Prints the torrent with the most recent activity date, using `cli_url` if given.
 pub(crate) async fn print_last_active_torrent_details(cli_url: Option<&str>) -> Result<()> {
     let settings = config::settings(cli_url)?;
-    let mut client = TransClient::new(settings.url.parse()?);
+    let url = settings.url.parse()?;
+    let mut client = match settings.credentials {
+        Some(credentials) => TransClient::with_auth(
+            url,
+            BasicAuth {
+                user: credentials.user,
+                password: credentials.password,
+            },
+        ),
+        None => TransClient::new(url),
+    };
 
     let fields = Some(vec![
         TorrentGetField::Id,
@@ -28,6 +39,9 @@ pub(crate) async fn print_last_active_torrent_details(cli_url: Option<&str>) -> 
     ]);
 
     let res: RpcResponse<Torrents<Torrent>> = client.torrent_get(fields, None).await?;
+    if !res.is_ok() {
+        return Err(Error::RpcResult(res.result));
+    }
     let last_active = res
         .arguments
         .torrents
