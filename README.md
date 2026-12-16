@@ -85,6 +85,10 @@ Log output goes to standard error. Its level is controlled only by the
 `RUST_LOG=trace`. When `RUST_LOG` is unset, only errors are logged. RPC
 credentials are never logged, even with `RUST_LOG=debug` or `RUST_LOG=trace`.
 
+## Decisions
+
+Design decisions are recorded in [docs/decisions.md](docs/decisions.md).
+
 ## License
 
 BSD-2-Clause
