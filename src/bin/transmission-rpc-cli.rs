@@ -5,7 +5,7 @@ use directories::ProjectDirs;
 use tracing::error;
 use tracing_appender::non_blocking;
 use tracing_subscriber::{filter::EnvFilter, fmt, fmt::format::FmtSpan, prelude::*};
-use transmission_rpc_cli::{run, Error, Result};
+use transmission_cli_extra::{run, Error, Result};
 
 const LOG_FILE: &str = "trace.log";
 const PKG_NAME: &str = env!("CARGO_PKG_NAME");

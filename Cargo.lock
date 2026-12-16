@@ -1420,6 +1420,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "transmission-cli-extra"
+version = "0.1.0"
+dependencies = [
+ "clap",
+ "clap_complete",
+ "clap_complete_nushell",
+ "directories",
+ "tokio",
+ "tracing",
+ "tracing-appender",
+ "tracing-subscriber",
+ "transmission-rpc",
+ "url",
+]
+
+[[package]]
 name = "transmission-rpc"
 version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1433,22 +1449,6 @@ dependencies = [
  "serde",
  "serde_json",
  "serde_repr",
-]
-
-[[package]]
-name = "transmission-rpc-cli"
-version = "0.1.0"
-dependencies = [
- "clap",
- "clap_complete",
- "clap_complete_nushell",
- "directories",
- "tokio",
- "tracing",
- "tracing-appender",
- "tracing-subscriber",
- "transmission-rpc",
- "url",
 ]
 
 [[package]]

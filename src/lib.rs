@@ -7,7 +7,10 @@ mod run;
 
 pub use error::Error;
 pub use run::run;
-use transmission_rpc::{TransClient, types::{RpcResponse, Torrent, Torrents, TorrentGetField}};
+use transmission_rpc::{
+    types::{RpcResponse, Torrent, TorrentGetField, Torrents},
+    TransClient,
+};
 
 /// Alias for Errors in Transmission RPC
 pub type Result<T> = std::result::Result<T, Error>;
