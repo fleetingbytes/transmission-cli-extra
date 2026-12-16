@@ -2,6 +2,7 @@
 
 #![deny(missing_docs)]
 mod cli;
+mod config;
 mod error;
 mod run;
 
@@ -15,10 +16,10 @@ use transmission_rpc::{
 /// Alias for Errors in Transmission RPC
 pub type Result<T> = std::result::Result<T, Error>;
 
-/// Prints the torrent with the most recent activity date.
-pub async fn print_last_active_torrent_details() -> Result<()> {
-    let url = std::env::var("TURL")?;
-    let mut client = TransClient::new(url.parse()?);
+/// Prints the torrent with the most recent activity date, using `cli_url` if given.
+pub(crate) async fn print_last_active_torrent_details(cli_url: Option<&str>) -> Result<()> {
+    let settings = config::settings(cli_url)?;
+    let mut client = TransClient::new(settings.url.parse()?);
 
     let fields = Some(vec![
         TorrentGetField::Id,

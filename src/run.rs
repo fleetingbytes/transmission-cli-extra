@@ -14,7 +14,7 @@ pub async fn run() -> Result<()> {
     let cli = Cli::parse();
     match &cli.command {
         Command::LastActivity => {
-            print_last_active_torrent_details().await?;
+            print_last_active_torrent_details(cli.url.as_deref()).await?;
         }
 
         Command::Generate(generate) => {
