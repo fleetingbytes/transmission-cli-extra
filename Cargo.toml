@@ -20,7 +20,6 @@ reqwest = { version = "0.12", default-features = false }
 serde = { version = "1.0.230", features = ["derive"] }
 tokio = { version = "1.52.3", features = ["macros", "rt-multi-thread"] }
 tracing = "0.1.44"
-tracing-appender = "0.2.5"
 tracing-subscriber = { version = "0.3.23", features = ["fmt", "env-filter", "registry"] }
 transmission-rpc = { version = "0.5.0", features = ["sync", "tor-get-serde"] }
 url = "2.5.8"

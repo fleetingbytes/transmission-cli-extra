@@ -79,11 +79,10 @@ example with `chmod 600 ~/.config/transmission-cli-extra/config.toml`.
 
 ## Logging
 
-The program writes a trace log to `trace.log` in its data directory (on Linux
-and FreeBSD `~/.local/share/transmission-cli-extra/`). The log level of the
-output on standard error is controlled by the environment variable
-`TRANSMISSION_CLI_EXTRA_LOG_LEVEL` (for example `debug`). RPC credentials are
-never written to the log.
+Log output goes to standard error. Its level is controlled only by the
+`RUST_LOG` environment variable, for example `RUST_LOG=debug` or
+`RUST_LOG=trace`. When `RUST_LOG` is unset, only errors are logged. RPC
+credentials are never logged, even with `RUST_LOG=debug` or `RUST_LOG=trace`.
 
 ## License
 
