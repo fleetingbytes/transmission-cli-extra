@@ -2,7 +2,8 @@
 //!
 //! Each setting is taken from the first of these sources that sets it:
 //! 1. the command line (`-U`/`--url`, for the URL only),
-//! 2. the environment (`TRANSMISSION_RPC_USER`, `TRANSMISSION_RPC_PASSWORD`),
+//! 2. the environment (`TRANSMISSION_RPC_URL`, `TRANSMISSION_RPC_USER`,
+//!    `TRANSMISSION_RPC_PASSWORD`),
 //! 3. the configuration file (`url`, `user`, `password`),
 //! 4. the default ([`DEFAULT_URL`] for the URL, no credentials otherwise).
 
@@ -16,7 +17,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::{Error, Result};
 
-/// RPC URL used when neither the command line nor the configuration file sets one.
+/// RPC URL used when neither the command line, the environment nor the
+/// configuration file sets one.
 pub(crate) const DEFAULT_URL: &str = "http://127.0.0.1:9091/transmission/rpc";
 
 /// Name of the configuration file inside the project's configuration directory.
@@ -90,6 +92,8 @@ fn first_set<'a>(candidates: impl IntoIterator<Item = Option<&'a str>>) -> Optio
         .find(|value| !value.is_empty())
 }
 
+/// Environment variable holding the RPC URL.
+pub(crate) const ENV_URL: &str = "TRANSMISSION_RPC_URL";
 /// Environment variable holding the RPC user name.
 pub(crate) const ENV_USER: &str = "TRANSMISSION_RPC_USER";
 /// Environment variable holding the RPC password.
@@ -98,13 +102,15 @@ pub(crate) const ENV_PASSWORD: &str = "TRANSMISSION_RPC_PASSWORD";
 /// Values read from the environment.
 #[derive(Clone, Default)]
 pub(crate) struct EnvConfig {
+    /// Value of [`ENV_URL`]
+    pub(crate) url: Option<String>,
     /// Value of [`ENV_USER`]
     pub(crate) user: Option<String>,
     /// Value of [`ENV_PASSWORD`]
     pub(crate) password: Option<String>,
 }
 
-/// Reads [`ENV_USER`] and [`ENV_PASSWORD`].
+/// Reads [`ENV_URL`], [`ENV_USER`] and [`ENV_PASSWORD`].
 ///
 /// # Errors
 ///
@@ -121,6 +127,7 @@ pub(crate) fn read_env() -> Result<EnvConfig> {
         }
     }
     Ok(EnvConfig {
+        url: var(ENV_URL)?,
         user: var(ENV_USER)?,
         password: var(ENV_PASSWORD)?,
     })
@@ -128,7 +135,7 @@ pub(crate) fn read_env() -> Result<EnvConfig> {
 
 /// Applies the precedence rules: command line > environment > configuration file > default.
 pub(crate) fn resolve(cli_url: Option<&str>, env: &EnvConfig, file: &FileConfig) -> Settings {
-    let url = first_set([cli_url, file.url.as_deref()])
+    let url = first_set([cli_url, env.url.as_deref(), file.url.as_deref()])
         .unwrap_or(DEFAULT_URL)
         .to_owned();
     let user = first_set([env.user.as_deref(), file.user.as_deref()]);
@@ -205,8 +212,11 @@ mod tests {
         }
     }
 
+    const ENV_URL_VALUE: &str = "http://env:9091/transmission/rpc";
+
     fn env(user: Option<&str>, password: Option<&str>) -> EnvConfig {
         EnvConfig {
+            url: None,
             user: user.map(str::to_owned),
             password: password.map(str::to_owned),
         }
@@ -227,6 +237,36 @@ mod tests {
             &file(Some(FILE_URL), None, None),
         );
         assert_eq!(settings.url, CLI_URL);
+    }
+
+    #[test]
+    fn cli_url_wins_over_environment_and_config_file() {
+        let mut environment = env(None, None);
+        environment.url = Some(ENV_URL_VALUE.to_owned());
+        let settings = resolve(
+            Some(CLI_URL),
+            &environment,
+            &file(Some(FILE_URL), None, None),
+        );
+        assert_eq!(settings.url, CLI_URL);
+    }
+
+    #[test]
+    fn environment_url_wins_over_config_file() {
+        let mut environment = env(None, None);
+        environment.url = Some(ENV_URL_VALUE.to_owned());
+        let settings = resolve(None, &environment, &file(Some(FILE_URL), None, None));
+        assert_eq!(settings.url, ENV_URL_VALUE);
+    }
+
+    #[test]
+    fn empty_environment_url_falls_back_to_config_file() {
+        let mut environment = env(None, None);
+        environment.url = Some(String::new());
+        let settings = resolve(Some(""), &environment, &file(Some(FILE_URL), None, None));
+        assert_eq!(settings.url, FILE_URL);
+        let settings = resolve(None, &environment, &FileConfig::default());
+        assert_eq!(settings.url, DEFAULT_URL);
     }
 
     #[test]

@@ -38,8 +38,9 @@ transmission-cli-extra generate zsh > _transmission-cli-extra
 The RPC URL is taken from the first of these sources that sets it:
 
 1. the `-U`/`--url` option,
-2. the `url` key of the configuration file,
-3. the default `http://127.0.0.1:9091/transmission/rpc`.
+2. the `TRANSMISSION_RPC_URL` environment variable,
+3. the `url` key of the configuration file,
+4. the default `http://127.0.0.1:9091/transmission/rpc`.
 
 ## RPC credentials
 
