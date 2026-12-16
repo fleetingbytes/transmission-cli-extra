@@ -1,4 +1,4 @@
-//! Library behind the `transmission-rpc-cli` binary of `transmission-cli-extra`.
+//! Library behind the `transmission-cli-extra` binary of `transmission-cli-extra`.
 
 #![deny(missing_docs)]
 mod cli;

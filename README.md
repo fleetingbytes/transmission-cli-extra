@@ -1,6 +1,6 @@
 # transmission-cli-extra
 
-`transmission-rpc-cli` is a small command-line client for the
+`transmission-cli-extra` is a small command-line client for the
 [Transmission](https://transmissionbt.com/) RPC interface. It implements
 features that `transmission-remote` does not offer.
 
@@ -13,7 +13,7 @@ cargo install --git https://github.com/fleetingbytes/transmission-cli-extra --br
 ## Usage
 
 ```text
-transmission-rpc-cli [OPTIONS] <COMMAND>
+transmission-cli-extra [OPTIONS] <COMMAND>
 ```
 
 | Command | Description |
@@ -28,9 +28,9 @@ transmission-rpc-cli [OPTIONS] <COMMAND>
 | `-V`, `--version` | Prints the version. |
 
 ```sh
-transmission-rpc-cli last-activity
-transmission-rpc-cli --url http://192.168.50.11:9091/transmission/rpc last-activity
-transmission-rpc-cli generate zsh > _transmission-rpc-cli
+transmission-cli-extra last-activity
+transmission-cli-extra --url http://192.168.50.11:9091/transmission/rpc last-activity
+transmission-cli-extra generate zsh > _transmission-cli-extra
 ```
 
 ## RPC URL
