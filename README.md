@@ -85,6 +85,33 @@ Log output goes to standard error. Its level is controlled only by the
 `RUST_LOG=trace`. When `RUST_LOG` is unset, only errors are logged. RPC
 credentials are never logged, even with `RUST_LOG=debug` or `RUST_LOG=trace`.
 
+## Contributing
+
+We use [Conventional Commits](https://www.conventionalcommits.org/) for commit
+messages. This enables automatic semantic versioning and changelog generation
+via [release-plz](https://release-plz.dev/).
+
+Examples:
+
+- `feat(cli): add support for ...` (minor bump)
+- `fix(config): handle ...` (patch bump)
+- `feat!: breaking change` (major bump)
+- `chore: update dependencies`
+
+### CI/CD
+
+- Pushes and PRs to `master` run CI (fmt, clippy, tests, build).
+- On push to `master`, release-plz creates/updates a release PR with the
+  version bump and changelog, and publishes unpublished versions to crates.io.
+
+Set the `CARGO_REGISTRY_TOKEN` repository secret (with `publish-new` and
+`publish-update` scopes) for publishing. For first-time publishes of new
+crates, you may need to publish manually once before trusted publishing can be
+fully used.
+
+See the [release-plz quickstart](https://release-plz.dev/docs/github/quickstart)
+for more details, including enabling workflow permissions to create PRs.
+
 ## Decisions
 
 Design decisions are recorded in [docs/decisions.md](docs/decisions.md).
