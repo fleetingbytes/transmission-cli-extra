@@ -1,11 +1,11 @@
 [package]
-name = "transmission-rpc-cli"
+name = "transmission-cli-extra"
 version = "0.1.0"
 edition = "2021"
 authors = ["Sven Siegmund <sven.siegmund@gmail.com>"]
-description = "Convenient CLI for transmission"
-repository = "https://github.com/fleetingbytes/transmission-rpc-cli/"
-documentation = "https://docs.rs/transmission-rpc-cli/"
+description = "Implements the missing features in transmission-cli"
+repository = "https://github.com/fleetingbytes/transmission-cli-extra/"
+documentation = "https://docs.rs/transmission-cli-extra/"
 license = "BSD-2-Clause"
 keywords = ["tools"]
 categories = ["command-line-utilities"]
