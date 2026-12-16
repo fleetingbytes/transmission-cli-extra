@@ -1,5 +1,5 @@
 //! See the full documentation in the
-//! [repository](https://github.com/fleetingbytes/transmission-rpc-cli/)'s readme.
+//! [repository](https://github.com/fleetingbytes/transmission-cli-extra/)'s readme.
 
 use directories::ProjectDirs;
 use tracing::error;
@@ -41,11 +41,10 @@ fn init_tracing() -> Result<Vec<impl Drop>> {
 #[tokio::main]
 async fn main() -> Result<()> {
     let _guards = init_tracing()?;
-    match run().await {
-        Ok(_) => Ok(()),
-        Err(e) => {
-            error!("{}", e);
-            Err(e)
-        }
+    if let Err(e) = run().await {
+        error!("{e}");
+        eprintln!("Error: {e}");
+        std::process::exit(1);
     }
+    Ok(())
 }

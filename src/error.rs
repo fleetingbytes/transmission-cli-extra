@@ -1,12 +1,12 @@
-//! Transmission-rpc-cli Errors.
+//! Errors of `transmission-cli-extra`.
 
-use std::{convert::From, env::VarError, fmt, io::Error as IoError};
+use std::{env::VarError, fmt, io::Error as IoError};
 use url::ParseError as UrlError;
 
-/// An error that occurred during a query of the RPC API
+/// An error that occurred while running the program
 #[derive(Debug)]
 pub enum Error {
-    /// No suitable path for project directory could be found, see [directories::ProjectDirs]
+    /// No suitable path for the project directory could be found, see [directories::ProjectDirs]
     NoDirectory(String),
     /// Wraps [std::io::Error]
     Io(IoError),
@@ -21,23 +21,25 @@ pub enum Error {
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match &self {
-            Error::NoDirectory(text) => fmt::Display::fmt(&format!("{}", text), f),
+            Error::NoDirectory(text) => f.write_str(text),
             Error::Io(io_error) => fmt::Display::fmt(io_error, f),
-            Error::Url(url_error) => fmt::Display::fmt(url_error, f),
+            Error::Url(url_error) => write!(f, "invalid RPC URL: {url_error}"),
             Error::EnvVar(var_error) => fmt::Display::fmt(var_error, f),
-            Error::TransmissionRpc(trpc_error) => fmt::Display::fmt(trpc_error, f),
+            Error::TransmissionRpc(trpc_error) => {
+                write!(f, "Transmission RPC request failed: {trpc_error}")
+            }
         }
     }
 }
 
 impl std::error::Error for Error {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
-        match *self {
+        match self {
             Error::NoDirectory(_) => None,
-            Error::Io(ref io_error) => Some(io_error),
-            Error::Url(ref url_error) => Some(url_error),
-            Error::EnvVar(ref var_error) => Some(var_error),
-            Error::TransmissionRpc(ref trpc_error) => Some(trpc_error.as_ref()),
+            Error::Io(io_error) => Some(io_error),
+            Error::Url(url_error) => Some(url_error),
+            Error::EnvVar(var_error) => Some(var_error),
+            Error::TransmissionRpc(trpc_error) => Some(trpc_error.as_ref()),
         }
     }
 }

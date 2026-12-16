@@ -1,4 +1,4 @@
-//! Transmission RPC library.
+//! Library behind the `transmission-rpc-cli` binary of `transmission-cli-extra`.
 
 #![deny(missing_docs)]
 mod cli;
@@ -15,7 +15,7 @@ use transmission_rpc::{
 /// Alias for Errors in Transmission RPC
 pub type Result<T> = std::result::Result<T, Error>;
 
-/// Some public function
+/// Prints the torrent with the most recent activity date.
 pub async fn print_last_active_torrent_details() -> Result<()> {
     let url = std::env::var("TURL")?;
     let mut client = TransClient::new(url.parse()?);
